@@ -1,6 +1,6 @@
 package com.pulsefit.auth.entity;
 
-//details and datatypes are done and updated
+//details and datatypes are done and updated and new variables are added to the user entity class
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
