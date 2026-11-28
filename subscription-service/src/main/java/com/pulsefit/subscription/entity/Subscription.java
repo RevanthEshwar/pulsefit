@@ -43,6 +43,8 @@ public class Subscription {
         this.endDate = endDate;
         this.status = status;
         this.personalTrainer = personalTrainer;
+        
+        
     }
 
     public Long getSubscriptionId() {

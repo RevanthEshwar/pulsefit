@@ -1,7 +1,9 @@
+
 package com.pulsefit.notification.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -9,21 +11,29 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.pulsefit.notification.entity.Notification;
 import com.pulsefit.notification.repository.NotificationRepository;
 import com.pulsefit.notification.client.MemberClient;
 import com.pulsefit.notification.dto.MemberResponse;
 
-import static org.mockito.ArgumentMatchers.anyLong;
+import com.pulsefit.notification.exception.MemberNotFoundException;
+import com.pulsefit.notification.exception.NotificationNotFoundException;
+
+import feign.FeignException;
 
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceTest {
@@ -58,10 +68,37 @@ class NotificationServiceTest {
         notification.setMemberId(1L);
     }
 
+    private void setRole(String role) {
+
+        when(authentication.getAuthorities())
+                .thenAnswer(invocation ->
+                        Collections.singleton(
+                                new SimpleGrantedAuthority(role)
+                        )
+                );
+    }
+
+    private FeignException.NotFound createNotFoundException() {
+
+        return new FeignException.NotFound(
+                "Member not found",
+                feign.Request.create(
+                        feign.Request.HttpMethod.GET,
+                        "/api/members",
+                        Collections.emptyMap(),
+                        null,
+                        null,
+                        null
+                ),
+                null,
+                Collections.emptyMap()
+        );
+    }
+
     @Test
     void createNotificationTest() {
 
-        when(memberClient.getMemberById(anyLong()))
+        when(memberClient.getMemberById(1L))
                 .thenReturn(new MemberResponse());
 
         when(notificationRepository.save(notification))
@@ -75,8 +112,50 @@ class NotificationServiceTest {
         assertEquals("EXPIRY", result.getType());
         assertEquals("PENDING", result.getStatus());
 
-        verify(notificationRepository, times(1))
-                .save(notification);
+        verify(memberClient).getMemberById(1L);
+        verify(notificationRepository).save(notification);
+    }
+
+    @Test
+    void createNotificationShouldSetDefaultValues() {
+
+        Notification newNotification = new Notification();
+
+        newNotification.setMemberId(1L);
+        newNotification.setType("WELCOME");
+        newNotification.setMessage("Welcome to PulseFit");
+
+        when(memberClient.getMemberById(1L))
+                .thenReturn(new MemberResponse());
+
+        when(notificationRepository.save(any(Notification.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Notification result =
+                notificationService.createNotification(newNotification);
+
+        assertNotNull(result.getCreatedAt());
+        assertEquals("PENDING", result.getStatus());
+
+        verify(notificationRepository).save(newNotification);
+    }
+
+    @Test
+    void createNotificationShouldThrowWhenMemberNotFound() {
+
+        when(memberClient.getMemberById(1L))
+                .thenThrow(createNotFoundException());
+
+        MemberNotFoundException exception =
+                assertThrows(
+                        MemberNotFoundException.class,
+                        () -> notificationService.createNotification(notification)
+                );
+
+        assertEquals("Member not found: 1", exception.getMessage());
+
+        verify(notificationRepository, never())
+                .save(any(Notification.class));
     }
 
     @Test
@@ -91,8 +170,7 @@ class NotificationServiceTest {
         assertEquals(1, result.size());
         assertEquals("EXPIRY", result.get(0).getType());
 
-        verify(notificationRepository, times(1))
-                .findAll();
+        verify(notificationRepository).findAll();
     }
 
     @Test
@@ -101,10 +179,7 @@ class NotificationServiceTest {
         when(notificationRepository.findById(1L))
                 .thenReturn(Optional.of(notification));
 
-        when(authentication.getAuthorities())
-                .thenAnswer(invocation ->
-                        Collections.singleton(
-                                new SimpleGrantedAuthority("ROLE_USER")));
+        setRole("ROLE_USER");
 
         when(authentication.getName())
                 .thenReturn("memberuser");
@@ -117,50 +192,102 @@ class NotificationServiceTest {
 
         Notification result =
                 notificationService.getNotificationById(
-                        1L,
-                        authentication
+                        1L, authentication
                 );
 
         assertNotNull(result);
         assertEquals(1L, result.getNotificationId());
 
-        verify(notificationRepository, times(1))
-                .findById(1L);
-
-        verify(memberClient, times(1))
-                .getMemberByUsername("memberuser");
+        verify(memberClient).getMemberByUsername("memberuser");
     }
 
     @Test
-    void getNotificationByIdNotFoundTest() {
+    void getNotificationByIdShouldThrowWhenNotFound() {
 
         when(notificationRepository.findById(999L))
                 .thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        assertThrows(
+                NotificationNotFoundException.class,
                 () -> notificationService.getNotificationById(
-                        999L,
-                        authentication
+                        999L, authentication
                 )
         );
 
-        assertEquals(
-                "Notification not found",
-                exception.getMessage()
-        );
+        verify(memberClient, never())
+                .getMemberByUsername(any());
+    }
 
-        verify(notificationRepository, times(1))
-                .findById(999L);
+    @Test
+    void getNotificationByIdShouldAllowStaffAccess() {
+
+        when(notificationRepository.findById(1L))
+                .thenReturn(Optional.of(notification));
+
+        setRole("ROLE_STAFF");
+
+        Notification result =
+                notificationService.getNotificationById(
+                        1L, authentication
+                );
+
+        assertNotNull(result);
+
+        verify(memberClient, never())
+                .getMemberByUsername(any());
+    }
+
+    @Test
+    void getNotificationByIdShouldDenyAccessToAnotherMember() {
+
+        when(notificationRepository.findById(1L))
+                .thenReturn(Optional.of(notification));
+
+        setRole("ROLE_USER");
+
+        when(authentication.getName())
+                .thenReturn("anotheruser");
+
+        MemberResponse memberResponse = new MemberResponse();
+        memberResponse.setMemberId(2L);
+
+        when(memberClient.getMemberByUsername("anotheruser"))
+                .thenReturn(memberResponse);
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> notificationService.getNotificationById(
+                        1L, authentication
+                )
+        );
+    }
+
+    @Test
+    void getNotificationByIdShouldDenyWhenMemberProfileNotFound() {
+
+        when(notificationRepository.findById(1L))
+                .thenReturn(Optional.of(notification));
+
+        setRole("ROLE_USER");
+
+        when(authentication.getName())
+                .thenReturn("unknownuser");
+
+        when(memberClient.getMemberByUsername("unknownuser"))
+                .thenThrow(createNotFoundException());
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> notificationService.getNotificationById(
+                        1L, authentication
+                )
+        );
     }
 
     @Test
     void getNotificationsByMemberTest() {
 
-        when(authentication.getAuthorities())
-                .thenAnswer(invocation ->
-                        Collections.singleton(
-                                new SimpleGrantedAuthority("ROLE_USER")));
+        setRole("ROLE_USER");
 
         when(authentication.getName())
                 .thenReturn("memberuser");
@@ -176,18 +303,57 @@ class NotificationServiceTest {
 
         List<Notification> result =
                 notificationService.getNotificationsByMember(
-                        1L,
-                        authentication
+                        1L, authentication
                 );
 
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).getMemberId());
 
-        verify(memberClient, times(1))
-                .getMemberByUsername("memberuser");
+        verify(notificationRepository).findByMemberId(1L);
+    }
 
-        verify(notificationRepository, times(1))
-                .findByMemberId(1L);
+    @Test
+    void getNotificationsByMemberShouldDenyAccessToAnotherMember() {
+
+        setRole("ROLE_USER");
+
+        when(authentication.getName())
+                .thenReturn("anotheruser");
+
+        MemberResponse memberResponse = new MemberResponse();
+        memberResponse.setMemberId(2L);
+
+        when(memberClient.getMemberByUsername("anotheruser"))
+                .thenReturn(memberResponse);
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> notificationService.getNotificationsByMember(
+                        1L, authentication
+                )
+        );
+
+        verify(notificationRepository, never())
+                .findByMemberId(any());
+    }
+
+    @Test
+    void getNotificationsByMemberShouldAllowAdminAccess() {
+
+        setRole("ROLE_ADMIN");
+
+        when(notificationRepository.findByMemberId(1L))
+                .thenReturn(Arrays.asList(notification));
+
+        List<Notification> result =
+                notificationService.getNotificationsByMember(
+                        1L, authentication
+                );
+
+        assertEquals(1, result.size());
+
+        verify(memberClient, never())
+                .getMemberByUsername(any());
     }
 
     @Test
@@ -202,8 +368,7 @@ class NotificationServiceTest {
         assertEquals(1, result.size());
         assertEquals("PENDING", result.get(0).getStatus());
 
-        verify(notificationRepository, times(1))
-                .findByStatus("PENDING");
+        verify(notificationRepository).findByStatus("PENDING");
     }
 
     @Test
@@ -218,8 +383,7 @@ class NotificationServiceTest {
         assertEquals(1, result.size());
         assertEquals("EXPIRY", result.get(0).getType());
 
-        verify(notificationRepository, times(1))
-                .findByType("EXPIRY");
+        verify(notificationRepository).findByType("EXPIRY");
     }
 
     @Test
@@ -237,11 +401,22 @@ class NotificationServiceTest {
         assertEquals("SENT", result.getStatus());
         assertNotNull(result.getSentAt());
 
-        verify(notificationRepository, times(1))
-                .findById(1L);
+        verify(notificationRepository).save(notification);
+    }
 
-        verify(notificationRepository, times(1))
-                .save(notification);
+    @Test
+    void markAsSentShouldThrowWhenNotFound() {
+
+        when(notificationRepository.findById(999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotificationNotFoundException.class,
+                () -> notificationService.markAsSent(999L)
+        );
+
+        verify(notificationRepository, never())
+                .save(any(Notification.class));
     }
 
     @Test
@@ -252,10 +427,26 @@ class NotificationServiceTest {
 
         notificationService.deleteNotification(1L);
 
-        verify(notificationRepository, times(1))
-                .findById(1L);
+        verify(notificationRepository).delete(notification);
+    }
 
-        verify(notificationRepository, times(1))
-                .delete(notification);
+    @Test
+    void deleteNotificationShouldThrowWhenNotFound() {
+
+        when(notificationRepository.findById(999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NotificationNotFoundException.class,
+                () -> notificationService.deleteNotification(999L)
+        );
+
+        verify(notificationRepository, never())
+                .delete(any(Notification.class));
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 }
