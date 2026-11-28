@@ -1,5 +1,6 @@
 package com.pulsefit.auth.entity;
 
+//details and datatypes are done and updated
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
