@@ -1,5 +1,5 @@
 package com.pulsefit.auth.service;
-
+//testing  of auth service
 import static org.mockito.Mockito.verify;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
