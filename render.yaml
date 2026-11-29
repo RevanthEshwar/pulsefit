@@ -65,7 +65,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
@@ -99,7 +99,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
@@ -133,7 +133,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
@@ -167,7 +167,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
@@ -201,7 +201,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
@@ -235,7 +235,7 @@ services:
           name: pulsefit-db
           property: password
       - key: JWT_SECRET
-        sync: false
+        value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
         value: "https://pulsefit-eureka.onrender.com/eureka/"
       - key: EUREKA_INSTANCE_HOSTNAME
