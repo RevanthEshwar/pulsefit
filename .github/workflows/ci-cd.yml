@@ -2,7 +2,7 @@ name: PulseFit — Deploy to Render
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   deploy:
