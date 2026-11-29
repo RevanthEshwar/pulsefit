@@ -1,0 +1,270 @@
+# ============================================================
+# render.yaml — PulseFit Render Blueprint
+# Docs: https://render.com/docs/blueprint-spec
+#
+# HOW TO USE:
+#  1. Push this repo to GitHub
+#  2. render.com → New + → Blueprint → Select this repo
+#  3. Render will create all services automatically
+#  4. After PostgreSQL is live, run init-databases.sql in
+#     the Render PostgreSQL Shell
+#  5. Set JWT_SECRET manually in each service's Environment tab
+# ============================================================
+
+databases:
+  - name: pulsefit-db
+    databaseName: postgres
+    user: pulsefit
+    plan: free
+
+services:
+
+  # ============================================================
+  # 1. Eureka Service Registry
+  #    Public URL: https://pulsefit-eureka.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-eureka
+    runtime: docker
+    dockerfilePath: ./eureka-server/Dockerfile
+    dockerContext: ./eureka-server
+    plan: free
+    envVars:
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-eureka.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 2. Auth Service
+  #    Public URL: https://pulsefit-auth.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-auth
+    runtime: docker
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerContext: ./auth-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: pulsefit-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/auth_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-auth.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 3. Member Service
+  #    Public URL: https://pulsefit-member.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-member
+    runtime: docker
+    dockerfilePath: ./member-service/Dockerfile
+    dockerContext: ./member-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/member_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-member.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 4. Facility Service
+  #    Public URL: https://pulsefit-facility.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-facility
+    runtime: docker
+    dockerfilePath: ./facility-service/Dockerfile
+    dockerContext: ./facility-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/facility_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-facility.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 5. Subscription Service
+  #    Public URL: https://pulsefit-subscription.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-subscription
+    runtime: docker
+    dockerfilePath: ./subscription-service/Dockerfile
+    dockerContext: ./subscription-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/subscription_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-subscription.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 6. Attendance Service
+  #    Public URL: https://pulsefit-attendance.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-attendance
+    runtime: docker
+    dockerfilePath: ./attendance-service/Dockerfile
+    dockerContext: ./attendance-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/attendance_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-attendance.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 7. Notification Service
+  #    Public URL: https://pulsefit-notification.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-notification
+    runtime: docker
+    dockerfilePath: ./notification-service/Dockerfile
+    dockerContext: ./notification-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: "jdbc:postgresql://$(PGHOST):5432/notification_db?sslmode=require"
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: pulsefit-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsefit-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-notification.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
+
+  # ============================================================
+  # 8. API Gateway — YOUR MAIN PUBLIC URL
+  #    🌐 https://pulsefit-gateway.onrender.com
+  # ============================================================
+  - type: web
+    name: pulsefit-gateway
+    runtime: docker
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: ./api-gateway
+    plan: free
+    envVars:
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: "https://pulsefit-eureka.onrender.com/eureka/"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: pulsefit-gateway.onrender.com
+      - key: EUREKA_INSTANCE_NONSECUREPORTENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECUREPORTENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECUREPORT
+        value: "443"
