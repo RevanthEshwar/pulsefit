@@ -1,13 +1,5 @@
 # ============================================================
 # render.yaml — PulseFit Render Blueprint
-# Docs: https://render.com/docs/blueprint-spec
-#
-# NOTE: Database block removed — uses your existing Render
-# PostgreSQL. After Blueprint deploys, set these 3 env vars
-# in each service from your existing DB's "Info" page:
-#   SPRING_DATASOURCE_URL
-#   SPRING_DATASOURCE_USERNAME
-#   DB_PASSWORD
 # ============================================================
 
 services:
@@ -44,11 +36,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -74,11 +66,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -104,11 +96,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -134,11 +126,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -164,11 +156,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -194,11 +186,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: "jdbc:postgresql://dpg-dc5pep6i0phs73ekp1d0-a:5432/pulsefit_db_e2me?sslmode=require"
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: "pulsefit_db_e2me_user"
       - key: DB_PASSWORD
-        sync: false
+        value: "KA75ALYBWSztmUKEnNvYTEbs2Xz6GBck"
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
