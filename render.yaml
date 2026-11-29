@@ -2,20 +2,13 @@
 # render.yaml — PulseFit Render Blueprint
 # Docs: https://render.com/docs/blueprint-spec
 #
-# HOW TO USE:
-#  1. Push this repo to GitHub
-#  2. render.com → New + → Blueprint → Select this repo
-#  3. Render will create all services automatically
-#  4. After PostgreSQL is live, run init-databases.sql in
-#     the Render PostgreSQL Shell
-#  5. Set JWT_SECRET manually in each service's Environment tab
+# NOTE: Database block removed — uses your existing Render
+# PostgreSQL. After Blueprint deploys, set these 3 env vars
+# in each service from your existing DB's "Info" page:
+#   SPRING_DATASOURCE_URL
+#   SPRING_DATASOURCE_USERNAME
+#   DB_PASSWORD
 # ============================================================
-
-databases:
-  - name: pulsefit-db
-    databaseName: pulsefitdb
-    user: pulsefit
-    plan: free
 
 services:
 
@@ -51,19 +44,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: pulsefit-db
-          property: connectionString
-      - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/auth_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -89,15 +74,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/member_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -123,15 +104,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/facility_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -157,15 +134,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/subscription_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -191,15 +164,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/attendance_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
@@ -225,15 +194,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: "jdbc:postgresql://$(PGHOST):5432/notification_db?sslmode=require"
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: pulsefit-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: pulsefit-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         value: PulseFitLocalJWTSecretKeyForDevelopmentOnly123456789
       - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
