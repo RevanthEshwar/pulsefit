@@ -1,15 +1,19 @@
 
 services:
 
+  # =====================================
+  # PostgreSQL Database
+  # =====================================
   postgres:
     image: postgres:17
     container_name: pulsefit-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pulsefit-postgres-data:/var/lib/postgresql/data
       - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
@@ -21,25 +25,25 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Eureka Server
+  # =====================================
   eureka-server:
-    build:
-      context: .
-      args:
-        SERVICE: eureka-server
-    image: pulsefit-eureka:1.0
+    image: revantheshwar/pulsefit-eureka:1.0
     container_name: pulsefit-eureka
+    restart: unless-stopped
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Auth Service
+  # =====================================
   auth-service:
-    build:
-      context: .
-      args:
-        SERVICE: auth-service
-    image: pulsefit-auth:1.0
+    image: revantheshwar/pulsefit-auth:1.0
     container_name: pulsefit-auth
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -54,13 +58,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Member Service
+  # =====================================
   member-service:
-    build:
-      context: .
-      args:
-        SERVICE: member-service
-    image: pulsefit-member:1.0
+    image: revantheshwar/pulsefit-member:1.0
     container_name: pulsefit-member
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/member_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -75,13 +79,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Facility Service
+  # =====================================
   facility-service:
-    build:
-      context: .
-      args:
-        SERVICE: facility-service
-    image: pulsefit-facility:1.0
+    image: revantheshwar/pulsefit-facility:1.0
     container_name: pulsefit-facility
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/facility_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -96,13 +100,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Subscription Service
+  # =====================================
   subscription-service:
-    build:
-      context: .
-      args:
-        SERVICE: subscription-service
-    image: pulsefit-subscription:1.0
+    image: revantheshwar/pulsefit-subscription:1.0
     container_name: pulsefit-subscription
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/subscription_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -117,13 +121,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Attendance Service
+  # =====================================
   attendance-service:
-    build:
-      context: .
-      args:
-        SERVICE: attendance-service
-    image: pulsefit-attendance:1.0
+    image: revantheshwar/pulsefit-attendance:1.0
     container_name: pulsefit-attendance
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/attendance_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -138,13 +142,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # Notification Service
+  # =====================================
   notification-service:
-    build:
-      context: .
-      args:
-        SERVICE: notification-service
-    image: pulsefit-notification:1.0
+    image: revantheshwar/pulsefit-notification:1.0
     container_name: pulsefit-notification
+    restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -159,13 +163,13 @@ services:
     networks:
       - pulsefit-network
 
+  # =====================================
+  # API Gateway
+  # =====================================
   api-gateway:
-    build:
-      context: .
-      args:
-        SERVICE: api-gateway
-    image: pulsefit-gateway:1.0
+    image: revantheshwar/pulsefit-gateway:1.0
     container_name: pulsefit-gateway
+    restart: unless-stopped
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: api-gateway
@@ -177,9 +181,15 @@ services:
     networks:
       - pulsefit-network
 
+# =====================================
+# Persistent Volume
+# =====================================
 volumes:
   pulsefit-postgres-data:
 
+# =====================================
+# Docker Network
+# =====================================
 networks:
   pulsefit-network:
     driver: bridge

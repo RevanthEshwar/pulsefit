@@ -1,0 +1,9 @@
+# Terraform variable values — DO NOT COMMIT to Git!
+# Copy this file to terraform.tfvars and fill in real values.
+
+aws_region        = "us-east-1"
+instance_type     = "t3.medium"
+public_key_path   = "~/.ssh/pulsefit_key.pub"
+postgres_password = "CHANGE_ME_strong_password"
+jwt_secret        = "CHANGE_ME_long_random_secret_at_least_32_chars"
+docker_image_tag  = "1.0"

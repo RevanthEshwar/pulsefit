@@ -1,26 +1,41 @@
+# ============================================================
+# PulseFit — Multi-service Dockerfile
+# Build arg SERVICE = subfolder name of the microservice
+#
+# Local build example:
+#   docker build --build-arg SERVICE=member-service \
+#     -t revantheshwar/pulsefit-member:1.0 .
+# ============================================================
 
-# Stage 1: Build using Java 25 and Maven
-FROM eclipse-temurin:25-jdk-noble AS build
+# ---- Stage 1: Build ----------------------------------------
+FROM eclipse-temurin:21-jdk-jammy AS build
 
-RUN apt-get update && apt-get install -y maven \
+RUN apt-get update && apt-get install -y --no-install-recommends maven \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 ARG SERVICE
 
+# Copy pom first → cache dependency downloads
 COPY ${SERVICE}/pom.xml pom.xml
+RUN mvn dependency:go-offline -B 2>/dev/null || true
+
+# Copy source and build
 COPY ${SERVICE}/src src
+RUN mvn clean package -DskipTests -B
 
-RUN mvn clean package -DskipTests
-
-# Stage 2: Run using Java 25 JRE
-FROM eclipse-temurin:25-jre-noble
+# ---- Stage 2: Runtime --------------------------------------
+FROM eclipse-temurin:21-jre-jammy
 
 WORKDIR /app
 
 COPY --from=build /app/target/*.jar app.jar
 
-EXPOSE 8761
+# Default port — overridden by SERVER_PORT env var at runtime
+EXPOSE ${SERVER_PORT:-8080}
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", \
+  "-Djava.security.egd=file:/dev/./urandom", \
+  "-Dserver.port=${SERVER_PORT:-8080}", \
+  "-jar", "app.jar"]
