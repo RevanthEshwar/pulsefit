@@ -13,7 +13,7 @@
 
 databases:
   - name: pulsefit-db
-    databaseName: postgres
+    databaseName: pulsefitdb
     user: pulsefit
     plan: free
 
